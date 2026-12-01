@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Duch pri nočnom behu svieti čelovkou">
+  <circle cx="100" cy="100" r="100" fill="#a49be7"/>
+  <ellipse cx="100" cy="157" rx="61" ry="8" fill="#555185" opacity=".28"/>
+  <g stroke="#44344f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m125 65 54-12v57l-53-27Z" fill="#ffeaa1" opacity=".8" stroke="none"/>
+    <path d="m74 121-4 16-19 6m62-22 16 14 19-14" fill="none" stroke="#eee9ff" stroke-width="9"/>
+    <path d="M61 95q0-43 35-45 37-3 44 31l-2 16q-8 23-24 24l-11-5-14 11-15-8-19 7Z" fill="#f3eaff"/>
+    <path d="M72 68q26-16 62 3" fill="none" stroke="#7960af" stroke-width="9"/>
+    <rect x="122" y="62" width="17" height="13" rx="4" fill="#ffe18c"/>
+    <path d="M106 83h.1m17-1h.1m-15 11q6 7 12-1" fill="none" stroke-width="4"/>
+    <path d="m25 91 19-3m-16 15 14-2m6-59v12m-6-6h12" stroke="#e9dcff" fill="none"/>
+  </g>
+</svg>

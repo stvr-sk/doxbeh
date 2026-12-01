@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Netopier zbieha kopec a brzdí krídlami">
+  <circle cx="100" cy="100" r="100" fill="#e3b2e8"/>
+  <ellipse cx="100" cy="157" rx="61" ry="8" fill="#7664a8" opacity=".28"/>
+  <g stroke="#44344f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m20 127 39 6 39 13 66 8" fill="none" stroke="#eee3f3" stroke-width="5"/>
+    <path d="M89 88Q58 48 27 66q17 12 16 32 19-7 29 11l22-7m24-16q32-32 58-11-15 9-16 27-16-9-30 5l-18-8" fill="#725286"/>
+    <path d="m91 109-25 14-17-4m66-4 17 18 21-2" fill="none" stroke="#543961" stroke-width="8"/>
+    <path d="m43 121 13 2m94 11 13 1" stroke="#ffe6aa" stroke-width="8"/>
+    <path d="m80 76 1-27 19 14 16 1 17-10 2 24a28 28 0 1 1-55-2Z" fill="#59446f"/>
+    <path d="M82 74q27-8 53 4" stroke="#f68ca7" fill="none" stroke-width="7"/>
+    <path d="M107 86h.1m16 2h.1" stroke="#ffe6aa" stroke-width="5"/>
+    <path d="m108 96 5 6 5-5Z" fill="#fff3db" stroke="#fff3db"/>
+  </g>
+</svg>

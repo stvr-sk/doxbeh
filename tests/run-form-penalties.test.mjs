@@ -10,6 +10,7 @@ import { renderRunOverview } from "../run-overview.js";
 import { installmentKey, paymentInstallments, memberPaymentBalance, renderPaymentTable, applyPaymentWaivers } from "../payment-ledger.js";
 import { renderWeeklyOverview } from "../weekly-overview.js";
 import { monthWeeks } from "../weeks.js";
+import { avatars, memberPhoto } from "../avatars.js";
 
 const elements = new Map();
 const events = {};
@@ -31,6 +32,7 @@ const context = {
   setupDatePickers() {}, setupNavigation:()=>({showOverview(){}}), onAuthStateChanged() {},
   creditedDistance, distanceBreakdown, originalRegistrationDate, registrationDate,
   comparisonRows, renderPrizes, renderRecentActivity,
+  avatars, memberPhoto,
   personalInsights, monthContributions, canEditRun, isMemberActive, localDate, monthWeeks, renderRunOverview, installmentKey, paymentInstallments, memberPaymentBalance, renderPaymentTable, applyPaymentWaivers, renderWeeklyOverview,
   doc: (_, collection, id) => ({ collection, id }), serverTimestamp: () => "server-time",
   async addDoc(ref,data) {writes.push({type:"create",data});},

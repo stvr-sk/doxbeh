@@ -10,6 +10,7 @@ import { renderRunOverview } from "../run-overview.js";
 import { installmentKey, paymentInstallments, memberPaymentBalance, renderPaymentTable, applyPaymentWaivers } from "../payment-ledger.js";
 import { renderWeeklyOverview } from "../weekly-overview.js";
 import { monthWeeks } from "../weeks.js";
+import { avatars, memberPhoto } from "../avatars.js";
 
 const elements = new Map();
 const events = {};
@@ -18,7 +19,9 @@ const element = (id) => {
   if (!elements.has(id)) elements.set(id, {
     value: id === "monthInput" ? "2026-10" : "", innerHTML: "", textContent: "",
     classList: { add() {}, remove() {}, toggle() {} },
-    addEventListener() {}, dispatchEvent() {}, replaceChildren() {}
+    listeners: {}, addEventListener(type, fn) { this.listeners[type] = fn; },
+    showModal() { this.open = true; }, close() { this.open = false; },
+    dispatchEvent() {}, replaceChildren() {}
   });
   return elements.get(id);
 };
@@ -31,8 +34,13 @@ const context = {
   setupDatePickers() {}, setupNavigation:()=>({showOverview(){}}), onAuthStateChanged() {},
   creditedDistance, distanceBreakdown, originalRegistrationDate, registrationDate,
   comparisonRows, renderPrizes, renderRecentActivity,
+  avatars, memberPhoto,
   personalInsights, monthContributions, canEditRun, isMemberActive, localDate, monthWeeks, renderRunOverview, installmentKey, paymentInstallments, memberPaymentBalance, renderPaymentTable, applyPaymentWaivers, renderWeeklyOverview,
   doc: (_, collection, id) => ({ collection, id }), serverTimestamp: () => "server-time",
+  async updateDoc(ref, data) {
+    if (failWrite) throw new Error("offline");
+    writes.push({ ref, data });
+  },
   async setDoc(ref, data) {
     if (failWrite) throw new Error("offline");
     writes.push({ ref, data });
@@ -41,8 +49,8 @@ const context = {
 };
 vm.createContext(context);
 const source = fs.readFileSync(new URL("../app.js", import.meta.url), "utf8").replace(/^import .*;\r?\n/gm, "");
-vm.runInContext(source + "\nglobalThis.test = {state, renderPayment, pendingPayments};", context);
-const {state,renderPayment,pendingPayments}=context.test;
+vm.runInContext(source + "\nglobalThis.test = {state, renderPayment, pendingPayments, renderHeaderAvatar};", context);
+const {state,renderPayment,pendingPayments,renderHeaderAvatar}=context.test;
 const member={id:'a',name:'A'};
 state.user={uid:'admin'};state.member=member;state.members=[member,{id:'b',name:'B'}];state.paymentsReady=true;state.paymentItemsReady=true;
 const change=async(memberId,month,itemId,checked,waive=false)=>{const checkbox={dataset:{memberId,month,itemId},checked,classList:{contains:()=>waive}};for(const handler of events.change)await handler({target:{closest:()=>checkbox}});};
@@ -67,3 +75,24 @@ await change('a','2026-10','not-a-week',true);assert.equal(writes.length,count);
 await change('missing','2026-10','base',true);assert.equal(writes.length,count);
 state.paymentItemsFailed=true;assert(renderPayment(member,'2026-10').includes('nedostupn'));await change('a','2026-10','base',true);assert.equal(writes.length,count);
 console.log('PASS: admin-only saves, base amount and document identity, month isolation, uncheck, rollback, closed-week validation, invalid member and unavailable state. Firebase calls mocked.');
+
+state.user = {uid:'runner', isAnonymous:true};
+state.isAdmin = false;
+element('avatarButton').listeners.click();
+assert.equal(element('avatarDialog').open,true);
+assert.match(element('avatarChoices').innerHTML,/data-avatar-id="teniska"/);
+const chooseAvatar = id => element('avatarChoices').listeners.click({target:{closest:()=>({dataset:{avatarId:id}})}});
+await chooseAvatar('../unknown');
+assert.equal(writes.length,count);
+failWrite = true;
+await chooseAvatar('teniska');
+assert.equal(element('avatarDialog').open,true);
+assert.match(element('avatarError').textContent,/nepodarilo/);
+failWrite = false;
+await chooseAvatar('teniska');
+assert.deepEqual(writes.at(-1).ref,{collection:'members',id:'a'});
+assert.deepEqual(Object.keys(writes.at(-1).data),['avatarId']);
+assert.equal(element('avatarDialog').open,false);
+state.members[0] = {...member,avatarId:writes.at(-1).data.avatarId};
+renderHeaderAvatar();
+assert.match(element('avatarButton').innerHTML,/teniska\.svg/);

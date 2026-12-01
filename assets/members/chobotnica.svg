@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Chobotnica si na štafete podáva kolík">
+  <circle cx="100" cy="100" r="100" fill="#a3ece3"/>
+  <ellipse cx="100" cy="157" rx="61" ry="8" fill="#508da9" opacity=".28"/>
+  <g stroke="#44344f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M71 103q-7 25-35 22m48-15q9 19-10 36m25-34q-3 33 16 33m0-35q14 27 34 8m-19-24q24 15 35-8m-27-6 13-14" fill="none" stroke="#aa457d" stroke-width="10"/>
+    <path d="M44 124h-13m48 21-11 6m51-5 11 1m24-31 9-4" stroke="#fff4cc" stroke-width="7"/>
+    <ellipse cx="106" cy="79" rx="40" ry="35" transform="rotate(-12 106 79)" fill="#ec81b4"/>
+    <path d="M74 63q34-17 63-4" fill="none" stroke="#ffe18b" stroke-width="8"/>
+    <path d="M108 74h.1m17 0h.1m-18 12q8 8 16-1" fill="none" stroke-width="4"/>
+    <rect x="143" y="43" width="32" height="9" rx="4" transform="rotate(33 143 43)" fill="#ffe18b"/>
+    <path d="m32 94 19-5m-22 16 13-3" stroke="#e3fbf9"/>
+  </g>
+</svg>

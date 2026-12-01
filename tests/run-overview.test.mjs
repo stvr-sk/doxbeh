@@ -35,9 +35,10 @@ assert(renderRunOverview([], '2026-11',options).includes('muted'));
 assert(!renderRunOverview([rows[0]],'2026-11',options).includes('ledger-toggle'));
 console.log('PASS: activity grouping and sort, short-run participation, totals, escaped names, permissions, payment integration, expandable details, month isolation and empty state.');
 
-const photoRows = [{member:{id:'photo',name:'Test Runner',nick:'test.runner'},runs:[],total:10,extra:0}];
+const photoRows = [{member:{id:'photo',name:'Test Runner',nick:'test.runner',avatarId:'teniska'},runs:[],total:10,extra:0}];
 const photoHtml = renderRunOverview(photoRows,'2026-11',options);
-assert(photoHtml.includes('src="./assets/members/test.runner.svg"'));
+assert(photoHtml.includes('src="./assets/members/teniska.svg"'));
+assert(!renderRunOverview([{...photoRows[0],member:{...photoRows[0].member,avatarId:'../test.runner'}}],'2026-11',options).includes('<img'));
 assert(photoHtml.includes('<span>TR</span>'));
 assert(photoHtml.includes('onerror="this.remove()"'));
 assert(!renderRunOverview([rows[0]],'2026-11',options).includes('<img'));

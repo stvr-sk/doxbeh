@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Teniska uháňa a šnúrka za ňou vlaje">
+  <circle cx="100" cy="100" r="100" fill="#ffcd79"/>
+  <ellipse cx="100" cy="157" rx="61" ry="8" fill="#b55a58" opacity=".28"/>
+  <g stroke="#44344f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M56 126 36 145l-16-2m108-15 17 20 24-4" fill="none" stroke="#57344b" stroke-width="8"/>
+    <path d="M49 103 64 58q7-11 17 0l28 30 39 5q21 4 21 24l-8 9H49q-15-1-12-13Z" fill="#ed5473"/>
+    <path d="M39 113q49 9 129-5l-2 12q-2 9-15 9H49q-13 0-11-16Z" fill="#fff1ce"/>
+    <path d="m81 68 19-4m-11 13 17-4M83 64Q68 35 48 52l-20 1" fill="none" stroke="#fff1ce" stroke-width="5"/>
+    <path d="M128 105h.1m17-2h.1" stroke-width="6"/>
+    <path d="m24 87 18-3m-21 15 13-2" stroke="#fff1ce" fill="none"/>
+  </g>
+</svg>

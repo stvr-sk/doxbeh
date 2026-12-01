@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Astronaut si dáva lunárny výklus">
+  <circle cx="100" cy="100" r="100" fill="#a4b9f1"/>
+  <ellipse cx="100" cy="157" rx="61" ry="8" fill="#5d5999" opacity=".28"/>
+  <g stroke="#44344f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 154q29-17 61-8t53-3q30-11 49 1" fill="none" stroke="#a3a2ce" stroke-width="5"/>
+    <path d="m90 112-19 15-19-3m65-14 19 15 17-15m-69-32L66 91l-14-9m70 7 18 3 9-15" fill="none" stroke="#f3f5ff" stroke-width="10"/>
+    <path d="m46 126 15 1m91-17 9-5" stroke="#5d507d" stroke-width="8"/>
+    <rect x="78" y="76" width="47" height="44" rx="12" transform="rotate(15 101 98)" fill="#dce8f9"/>
+    <circle cx="110" cy="62" r="29" fill="#f5f7ff"/>
+    <path d="M91 59q4-13 21-12 20 1 21 16-1 12-17 12-25 0-25-16Z" fill="#394572"/>
+    <path d="M101 59q4-5 11-5" stroke="#a6e2fc" fill="none"/>
+    <path d="M40 53v13m-7-6h14m108-16v14m-7-7h14" stroke="#ffe397" fill="none"/>
+  </g>
+</svg>

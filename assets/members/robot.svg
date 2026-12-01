@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Robot beží intervaly a sype iskry">
+  <circle cx="100" cy="100" r="100" fill="#9ddfeb"/>
+  <ellipse cx="100" cy="157" rx="61" ry="8" fill="#557eac" opacity=".28"/>
+  <g stroke="#44344f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m88 115-13 23-24 8m64-28 25 15 18-20m-69-30L65 93l-11-10m65 6 22 4 9-18" fill="none" stroke-width="8"/>
+    <path d="M45 150h16m98-37 8-4" stroke="#f88a77" stroke-width="9"/>
+    <rect x="83" y="80" width="48" height="43" rx="10" transform="rotate(13 107 102)" fill="#667dca"/>
+    <path d="m101 109 10-10h-8l7-9" stroke="#ffe689" fill="none" stroke-width="5"/>
+    <path d="m112 45 4-14" stroke-width="4"/>
+    <circle cx="117" cy="28" r="5" fill="#ffb05c"/>
+    <rect x="85" y="43" width="57" height="38" rx="10" transform="rotate(9 113 62)" fill="#e1f6ff"/>
+    <path d="M111 62h.1m15 2h.1" stroke="#397087" stroke-width="6"/>
+    <path d="m30 111 11-4m-6 14 11-5m5-5 4-8" stroke="#fff0a2"/>
+  </g>
+</svg>

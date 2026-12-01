@@ -8,7 +8,8 @@ import { personalInsights, monthContributions, canEditRun, isMemberActive, local
 
 import { monthWeeks } from "./weeks.js";
 
-import { renderRunOverview } from "./run-overview.js?v=6";
+import { renderRunOverview } from "./run-overview.js?v=7";
+import { avatars, memberPhoto } from "./avatars.js";
 
 import { installmentKey, paymentInstallments, memberPaymentBalance, renderPaymentTable, applyPaymentWaivers } from "./payment-ledger.js?v=3";
 
@@ -51,7 +52,47 @@ const validMonth = (month) => /^\d{4}-(0[1-9]|1[0-2])$/.test(month);
 const money = (value) => `${value.toFixed(2).replace(".", ",")} €`;
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c]));
 const initials = (name) => name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
-const memberPhoto = (member) => member.nick ? `./assets/members/${encodeURIComponent(member.nick)}.svg` : "";
+const signedInMember = () => state.user?.isAnonymous && state.member
+  ? state.members.find((member) => member.id === state.member.id) ?? state.member
+  : null;
+let savingAvatar = false;
+
+function renderHeaderAvatar() {
+  const member = signedInMember();
+  const button = $("avatarButton");
+  button.classList.toggle("hidden", !member);
+  if (!member) return;
+  const photo = memberPhoto(member);
+  button.innerHTML = `<span aria-hidden="true">${escapeHtml(initials(member.name))}</span>${photo ? `<img src="${photo}" alt="" onerror="this.remove()">` : ""}`;
+}
+
+$("avatarButton").addEventListener("click", () => {
+  const member = signedInMember();
+  if (!member || savingAvatar) return;
+  $("avatarError").textContent = "";
+  $("avatarChoices").innerHTML = avatars.map(([id, label]) => `<button type="button" class="avatar-choice" data-avatar-id="${id}" aria-pressed="${member.avatarId === id}"><img src="${memberPhoto({avatarId:id})}" alt=""><span>${escapeHtml(label)}</span></button>`).join("");
+  $("avatarDialog").showModal();
+});
+
+$("avatarChoices").addEventListener("click", async (event) => {
+  const id = event.target.closest("[data-avatar-id]")?.dataset.avatarId;
+  const member = signedInMember();
+  if (!member || !memberPhoto({avatarId:id}) || savingAvatar) return;
+  const userId = state.user.uid;
+  savingAvatar = true;
+  $("avatarChoices").disabled = true;
+  $("avatarError").textContent = "";
+  try {
+    await updateDoc(doc(db, "members", member.id), {avatarId:id});
+    if (state.user?.uid === userId && state.member?.id === member.id) $("avatarDialog").close();
+  } catch (error) {
+    if (state.user?.uid === userId) $("avatarError").textContent = "Avatar sa nepodarilo uložiť. Skús to znova.";
+    console.error(error);
+  } finally {
+    savingAvatar = false;
+    $("avatarChoices").disabled = false;
+  }
+});
 
 const paymentsAvailable = () => state.paymentsReady && !state.paymentsFailed && state.paymentItemsReady && !state.paymentItemsFailed;
 function contributionsFor(month) {
@@ -117,6 +158,7 @@ function renderRunMembers() {
 }
 
 function render() {
+  renderHeaderAvatar();
   const month = monthValue();
   const contribution = contributionsFor(month);
   const { rows, weeks } = contribution;
@@ -312,6 +354,8 @@ onAuthStateChanged(auth, async (user) => {
     $("loginView").classList.remove("hidden");
     $("appView").classList.add("hidden");
     $("logoutButton").classList.add("hidden");
+    renderHeaderAvatar();
+    if ($("avatarDialog").open) $("avatarDialog").close();
     return;
   }
   state.user = user;

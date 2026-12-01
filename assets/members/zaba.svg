@@ -1,18 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Žaba">
-  <defs>
-    <linearGradient id="bg" x2="1" y2="1">
-      <stop stop-color="#d5ed96"/>
-      <stop offset="1" stop-color="#6aae80"/>
-    </linearGradient>
-  </defs>
-  <circle cx="100" cy="100" r="100" fill="url(#bg)"/>
-  <path d="M44 183q6-57 56-57t56 57" fill="#325e51"/>
-  <ellipse cx="100" cy="91" rx="49" ry="36" fill="#8bd34d"/>
-  <circle cx="73" cy="65" r="19" fill="#8bd34d"/>
-  <circle cx="127" cy="65" r="19" fill="#8bd34d"/>
-  <circle cx="74" cy="66" r="9" fill="#fcffcf"/>
-  <circle cx="126" cy="66" r="9" fill="#fcffcf"/>
-  <circle cx="76" cy="66" r="4" fill="#273c32"/>
-  <circle cx="124" cy="66" r="4" fill="#273c32"/>
-  <path d="M77 98q23 16 46 0" fill="none" stroke="#325e51" stroke-width="4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Žaba preskakuje mláku">
+  <circle cx="100" cy="100" r="100" fill="#cbeaa1"/>
+  <ellipse cx="100" cy="157" rx="61" ry="8" fill="#5da194" opacity=".28"/>
+  <g stroke="#44344f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="93" cy="151" rx="50" ry="9" fill="#74d2dd" stroke="#5498aa"/>
+    <path d="M48 146q10-11 17 1m53 7q9 7 17-1" fill="none" stroke="#dffafd"/>
+    <path d="m66 107-20 16-21-3m77-10 3 19 24 4m15-42 19 8 10-9" fill="none" stroke="#3b7c58" stroke-width="10"/>
+    <ellipse cx="94" cy="99" rx="40" ry="24" transform="rotate(-17 94 99)" fill="#8bd35d"/>
+    <path d="m74 87 16 32" stroke="#fa8372" stroke-width="13"/>
+    <path d="M101 67a13 13 0 0 1 24-9 13 13 0 0 1 23 14q15 22-13 31-31 6-37-15Z" fill="#ace776"/>
+    <path d="M112 68h.1m24-2h.1m-22 18q13 8 23-3" fill="none" stroke-width="4"/>
+    <path d="m50 138-7-8m93 11 9-8" stroke="#5498aa"/>
+  </g>
 </svg>

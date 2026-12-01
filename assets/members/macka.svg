@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Mačka na páse naháňa laser">
+  <circle cx="100" cy="100" r="100" fill="#e8b3d2"/>
+  <ellipse cx="100" cy="157" rx="61" ry="8" fill="#8b6db4" opacity=".28"/>
+  <g stroke="#44344f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 147h126l13-14H49Z" fill="#664d83"/>
+    <path d="m155 132 10-47h13" fill="none" stroke-width="6"/>
+    <path d="M52 93Q29 84 36 68m37 43-11 17-19 1m56-20 15 15 22-4" stroke="#533a70" fill="none" stroke-width="8"/>
+    <ellipse cx="83" cy="96" rx="32" ry="22" transform="rotate(-13 83 96)" fill="#785790"/>
+    <path d="m99 70 2-23 18 12 19-12 1 21a23 23 0 1 1-40 2Z" fill="#785790"/>
+    <path d="M118 75h.1m14 1h.1" stroke="#ffe18c" stroke-width="5"/>
+    <path d="m124 85 5 1-4 4Z" fill="#f3a5b0" stroke="#f3a5b0"/>
+    <path d="m100 95-9-9m12 13 10-1" stroke="#e9b0d7" stroke-width="6"/>
+    <circle cx="155" cy="104" r="8" fill="#ffe2ed" stroke="none"/>
+    <circle cx="155" cy="104" r="4" fill="#f14773" stroke="none"/>
+  </g>
+</svg>

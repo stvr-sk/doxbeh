@@ -1,4 +1,5 @@
 import { creditedDistance, distanceBreakdown } from "./run-distance.js?v=3";
+import { memberPhoto as defaultMemberPhoto } from "./avatars.js";
 const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
 const km = (value) => Number(value).toLocaleString('sk', {minimumFractionDigits:1,maximumFractionDigits:2});
 const money = (value) => `${Number(value).toFixed(2).replace('.', ',')} &euro;`;
@@ -17,7 +18,7 @@ export function groupRunRows(rows) {
   return {active,inactive};
 }
 
-export function renderRunOverview(rows, month, {renderPayment, editable, opened = new Set(), memberPhoto = (member) => member.nick ? `./assets/members/${encodeURIComponent(member.nick)}.svg` : ""}) {
+export function renderRunOverview(rows, month, {renderPayment, editable, opened = new Set(), memberPhoto = defaultMemberPhoto}) {
   if (!rows.length) return '<p class="muted">Zatia&#318; tu nie s&#250; &#382;iadni &#269;lenovia.</p>';
   const {active,inactive} = groupRunRows(rows);
   const memberRow = (row, hasRuns) => {

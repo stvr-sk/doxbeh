@@ -6,6 +6,10 @@ service cloud.firestore {
     match /members/{id} {
       allow read: if signedIn();
       allow create, update, delete: if admin();
+      allow update: if signedIn()
+        && request.auth.token.firebase.sign_in_provider == 'anonymous'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatarId'])
+        && request.resource.data.avatarId in ['teniska', 'kometa', 'zaba', 'robot', 'hrib', 'macka', 'duch', 'chobotnica', 'astronaut', 'kaktus', 'netopier'];
     }
     match /runs/{id} {
       allow read, create: if signedIn();

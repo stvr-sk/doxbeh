@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Kométa na šprinte">
+  <circle cx="100" cy="100" r="100" fill="#f6a397"/>
+  <ellipse cx="100" cy="157" rx="61" ry="8" fill="#ad496b" opacity=".28"/>
+  <g stroke="#44344f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m23 133 65-72-9 24 33-14-58 58 11-27Z" fill="#fff0b0" stroke="none"/>
+    <path d="m66 137 32-25 16 24-16 17m19-37 28 11 19-19" fill="none" stroke-width="8"/>
+    <path d="m58 139 13-5m18 21 14-4m59-45 10-2" stroke="#fff1ce" stroke-width="8"/>
+    <path d="m73 97-15 9m74-27 21 7 11-9" fill="none" stroke-width="6"/>
+    <path d="m107 47 10 14 17-3-3 17 15 10-16 8-1 18-15-9-15 9-1-18-16-8 15-10-3-17 17 3Z" fill="#ffd46a"/>
+    <path d="M119 77h.1m10 3h.1m-13 9q6 7 12 0" fill="none"/>
+  </g>
+</svg>
