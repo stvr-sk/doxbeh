@@ -70,7 +70,7 @@ $("avatarButton").addEventListener("click", () => {
   const member = signedInMember();
   if (!member || savingAvatar) return;
   $("avatarError").textContent = "";
-  $("avatarChoices").innerHTML = avatars.map(([id, label]) => `<button type="button" class="avatar-choice" data-avatar-id="${id}" aria-pressed="${member.avatarId === id}"><img src="${memberPhoto({avatarId:id})}" alt=""><span>${escapeHtml(label)}</span></button>`).join("");
+  $("avatarChoices").innerHTML = avatars.map(([id, label]) => `<button type="button" class="avatar-choice" data-avatar-id="${id}" aria-label="${escapeHtml(label)}" aria-pressed="${member.avatarId === id}"><img src="${memberPhoto({avatarId:id})}" alt=""></button>`).join("");
   $("avatarDialog").showModal();
 });
 
