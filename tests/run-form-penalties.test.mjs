@@ -5,9 +5,9 @@ import { creditedDistance, distanceBreakdown, originalRegistrationDate, registra
 import fs from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
-import { personalInsights, monthContributions, canEditRun, localDate } from "../insights.js";
+import { personalInsights, monthContributions, canEditRun, isMemberActive, localDate } from "../insights.js";
 import { renderRunOverview } from "../run-overview.js";
-import { installmentKey, paymentInstallments, memberPaymentBalance, renderPaymentTable } from "../payment-ledger.js";
+import { installmentKey, paymentInstallments, memberPaymentBalance, renderPaymentTable, applyPaymentWaivers } from "../payment-ledger.js";
 import { renderWeeklyOverview } from "../weekly-overview.js";
 import { monthWeeks } from "../weeks.js";
 
@@ -31,7 +31,7 @@ const context = {
   setupDatePickers() {}, setupNavigation:()=>({showOverview(){}}), onAuthStateChanged() {},
   creditedDistance, distanceBreakdown, originalRegistrationDate, registrationDate,
   comparisonRows, renderPrizes, renderRecentActivity,
-  personalInsights, monthContributions, canEditRun, localDate, monthWeeks, renderRunOverview, installmentKey, paymentInstallments, memberPaymentBalance, renderPaymentTable, renderWeeklyOverview,
+  personalInsights, monthContributions, canEditRun, isMemberActive, localDate, monthWeeks, renderRunOverview, installmentKey, paymentInstallments, memberPaymentBalance, renderPaymentTable, applyPaymentWaivers, renderWeeklyOverview,
   doc: (_, collection, id) => ({ collection, id }), serverTimestamp: () => "server-time",
   async addDoc(ref,data) {writes.push({type:"create",data});},
   async updateDoc(ref,data) {writes.push({type:"update",ref,data});},
@@ -56,4 +56,8 @@ assert.equal(writes[0].type,'create');assert.equal(writes[0].data.distance,5);as
 state.runs=[{id:'old',memberId:'a',createdBy:'u',distance:5,date:yesterday,recordedOn:yesterday,indoor:false,penaltyVersion:1}];setEdit('old');element('runDateInput').value=yesterday;element('runDistanceInput').value='6';element('runIndoorInput').checked=false;
 assert.equal(runFormValues().recordedOn,yesterday,'Editing retains original registration date');
 await element('runForm').listeners.submit({preventDefault(){}});assert.equal(writes[1].type,'update');assert.equal(writes[1].data.recordedOn,yesterday);assert.equal(writes[1].data.distance,6);assert.equal(writes[1].data.indoor,false);
+state.member.inactiveFrom=today.slice(0,7);
+element('runDateInput').value=today;element('runDistanceInput').value='5';
+await element('runForm').listeners.submit({preventDefault(){}});
+assert.equal(writes.length,2,'Inactive member cannot add a run dated in the inactive month');
 console.log('PASS: live combined-penalty preview, create payload keeps original distance, indoor flag and registration date, edit preserves original registration date. Firebase calls mocked.');

@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#141916" />
     <title>Pravidl&#225; &#183; Doxbeh</title>
     <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
-    <link rel="stylesheet" href="./styles.css?v=25" />
+    <link rel="stylesheet" href="./styles.css?v=26" />
   </head>
   <body>
     <main class="shell">
@@ -132,6 +132,7 @@
               <button class="button primary" type="submit">Pridať člena</button>
             </form>
             <p id="memberError" class="error"></p>
+            <p class="muted member-activity-note">Člen je neaktívny od prvého dňa zvoleného mesiaca. Prázdne pole obnoví účasť vo všetkých mesiacoch.</p>
             <div id="membersList" class="member-list"></div>
           </section>
         </div>
@@ -181,12 +182,12 @@
           <p>Každý člen má základný mesačný príspevok <strong>10 €</strong>. Za každý chýbajúci povinný beh sa pripočíta <strong>2,50 €</strong>. Pri cieli dvoch behov je teda pokuta za jeden chýbajúci beh 2,50 €, za oba 5 €.</p>
           <p>Rozbehnuté a budúce týždne príspevok ešte nezvyšujú. Pokuta sa započíta po ukončení týždňa; pri poslednom čiastočnom týždni po skončení mesiaca. Týždeň bez povinného behu nemá pokutu.</p>
           <p>Dodatočné pridanie, úprava či odstránenie behu prepočíta aj výsledok príslušného týždňa.</p>
-          <div class="rules-formula"><span>Spoločný mesačný pool</span><strong>10 € × počet členov + pokuty za ukončené týždne</strong></div>
-          <p>Pool je celková suma príspevkov, nie iba už prijaté platby. Označenie príspevku ako zaplateného jeho výšku nemení.</p>
+          <div class="rules-formula"><span>Spoločný mesačný pool</span><strong>10 € × počet aktívnych členov + pokuty za ukončené týždne − odpustené položky</strong></div>
+          <p>Člen nemá povinné behy ani príspevky od mesiaca, v ktorom je označený ako neaktívny. Pool zahŕňa splatné aj uhradené príspevky.</p>
         </div></section>
         <section id="platby" class="rules-section"><span class="rules-section-number">05</span><div>
           <h2>Evidencia zaplatenia</h2><p class="rules-lead">Každá položka má vlastný stav platby.</p>
-          <p>Samostatne sa eviduje <strong>základ 10 €</strong> a pokuta za každý ukončený týždeň. Zaplatenie označuje alebo ruší <strong>iba admin</strong>. Používatelia vidia rozpis aj zostávajúcu sumu.</p>
+          <p>Samostatne sa eviduje <strong>základ 10 €</strong> a pokuta za každý ukončený týždeň. <strong>Admin</strong> môže položku označiť ako zaplatenú alebo odpustenú. Odpustenú položku člen neplatí.</p>
           <ul class="rules-list"><li><strong>Pomlčka:</strong> týždeň ešte nie je ukončený.</li><li><strong>0 € a „Bez pokuty“:</strong> za tento týždeň nie je čo platiť.</li><li><strong>„Zostáva“:</strong> súčet aktuálne splatných, ešte neuhradených položiek.</li><li><strong>Zelené „Zaplatené“:</strong> všetky doteraz splatné položky sú uhradené. Ďalší ukončený týždeň môže priniesť novú pokutu.</li></ul>
           <p>Ak po oprave behu narastie už zaplatená pokuta, zobrazí sa rozdiel na doplatenie. Platby sa vedú samostatne pre každého člena a mesiac. Staršie označenia celého mesiaca sa zohľadňujú pre položky splatné v čase označenia.</p>
         </div></section>
@@ -213,7 +214,7 @@
         </div>
       </form>
     </dialog>
-    <script type="module" src="./app.js?v=34"></script>
+    <script type="module" src="./app.js?v=35"></script>
   </body>
 </html>
 

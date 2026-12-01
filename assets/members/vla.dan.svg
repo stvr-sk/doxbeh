@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Astronaut">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#9eb4f3"/>
+      <stop offset="1" stop-color="#535184"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="100" fill="url(#bg)"/>
+  <path d="M46 185q8-57 54-57t54 57" fill="#dbe5f9"/>
+  <rect x="80" y="153" width="40" height="22" rx="5" fill="#627caa"/>
+  <circle cx="100" cy="84" r="47" fill="#f5f7ff"/>
+  <rect x="64" y="61" width="72" height="51" rx="21" fill="#34416b"/>
+  <path d="M77 83q1-12 16-14" fill="none" stroke="#9cdaf3" stroke-width="5" stroke-linecap="round"/>
+  <path d="M31 49h17m-8-8v16m118 60h16m-8-8v16" stroke="#ffda91" stroke-width="3" stroke-linecap="round"/>
+</svg>

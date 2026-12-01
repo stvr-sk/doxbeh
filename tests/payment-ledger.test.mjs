@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {monthContributions} from '../insights.js';
-import {paymentInstallments, installmentKey, memberPaymentBalance, renderPaymentTable} from '../payment-ledger.js';
+import {paymentInstallments, installmentKey, memberPaymentBalance, renderPaymentTable, applyPaymentWaivers} from '../payment-ledger.js';
 const members=[{id:'a',name:'A'},{id:'b',name:'B'}];
 const result=monthContributions(members,[],'2026-10',new Date(2026,9,12));
 const row=result.rows[0], records=new Map(), legacyRecords=new Map();
@@ -44,3 +44,22 @@ assert(settledHtml.includes('&#10003; Zaplaten&#233;'));
 assert(!renderPaymentTable(baseOnly.rows,baseOnly.weeks,'2026-11',{...options,records:new Map()}).includes('balance-settled'));
 assert(!renderPaymentTable(baseOnly.rows,baseOnly.weeks,'2026-11',{...options,records:basePaid,ready:false}).includes('balance-settled'));
 console.log('PASS: fully paid balances are highlighted; unpaid and unavailable balances are not.');
+
+const waivers = new Map([
+  [installmentKey('a','2026-10','base'),{paid:false,waived:true,amount:10}],
+  [installmentKey('a','2026-10',row.statuses[1].start),{paid:false,waived:true,amount:2.5}]
+]);
+const waivedBalance = memberPaymentBalance(row,'2026-10',waivers);
+assert.equal(waivedBalance.waived,15,'A waiver covers the whole item even when recalculated');
+assert.equal(waivedBalance.paid,0);
+assert.equal(waivedBalance.remaining,2.5);
+assert.equal(memberPaymentBalance(row,'2026-10',new Map(),undefined,waivers).remaining,2.5);
+const adjusted = applyPaymentWaivers(result,'2026-10',waivers,legacyRecords);
+assert.equal(adjusted.pool,result.pool-15);
+assert.equal(adjusted.rows[0].total,2.5);
+assert.equal(adjusted.rows[0].statuses[1].waived,true);
+assert.equal(adjusted.rows[1].total,result.rows[1].total);
+html = renderPaymentTable(result.rows,result.weeks,'2026-10',{...options,records:waivers});
+assert.match(html,/class="installment-waive"[^>]+checked/);
+assert(html.includes('Odpusten&#233; 15,00'));
+assert(renderPaymentTable(result.rows,result.weeks,'2026-10',{...options,records:waivers,isAdmin:false}).includes('Odpusten&#233;'));

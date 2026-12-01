@@ -5,9 +5,9 @@ import { creditedDistance, distanceBreakdown, originalRegistrationDate, registra
 import fs from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
-import { personalInsights, monthContributions, canEditRun, localDate } from "../insights.js";
+import { personalInsights, monthContributions, canEditRun, isMemberActive, localDate } from "../insights.js";
 import { renderRunOverview } from "../run-overview.js";
-import { installmentKey, paymentInstallments, memberPaymentBalance, renderPaymentTable } from "../payment-ledger.js";
+import { installmentKey, paymentInstallments, memberPaymentBalance, renderPaymentTable, applyPaymentWaivers } from "../payment-ledger.js";
 import { renderWeeklyOverview } from "../weekly-overview.js";
 import { monthWeeks } from "../weeks.js";
 
@@ -31,7 +31,7 @@ const context = {
   setupDatePickers() {}, setupNavigation:()=>({showOverview(){}}), onAuthStateChanged() {},
   creditedDistance, distanceBreakdown, originalRegistrationDate, registrationDate,
   comparisonRows, renderPrizes, renderRecentActivity,
-  personalInsights, monthContributions, canEditRun, localDate, monthWeeks, renderRunOverview, installmentKey, paymentInstallments, memberPaymentBalance, renderPaymentTable, renderWeeklyOverview,
+  personalInsights, monthContributions, canEditRun, isMemberActive, localDate, monthWeeks, renderRunOverview, installmentKey, paymentInstallments, memberPaymentBalance, renderPaymentTable, applyPaymentWaivers, renderWeeklyOverview,
   doc: (_, collection, id) => ({ collection, id }), serverTimestamp: () => "server-time",
   async setDoc(ref, data) {
     if (failWrite) throw new Error("offline");
@@ -45,7 +45,7 @@ vm.runInContext(source + "\nglobalThis.test = {state, renderPayment, pendingPaym
 const {state,renderPayment,pendingPayments}=context.test;
 const member={id:'a',name:'A'};
 state.user={uid:'admin'};state.member=member;state.members=[member,{id:'b',name:'B'}];state.paymentsReady=true;state.paymentItemsReady=true;
-const change=async(memberId,month,itemId,checked)=>{const checkbox={dataset:{memberId,month,itemId},checked};for(const handler of events.change)await handler({target:{closest:()=>checkbox}});};
+const change=async(memberId,month,itemId,checked,waive=false)=>{const checkbox={dataset:{memberId,month,itemId},checked,classList:{contains:()=>waive}};for(const handler of events.change)await handler({target:{closest:()=>checkbox}});};
 assert(renderPayment(member,'2026-10').includes('Nezaplaten'));
 await change('a','2026-10','base',true);assert.equal(writes.length,0);
 state.isAdmin=true;
@@ -55,6 +55,12 @@ assert(renderPayment(member,'2026-10').includes('Zost'));
 assert(renderPayment(member,'2026-11').includes('Nezaplaten'));
 await change('a','2026-10','base',false);assert.equal(state.paymentItems.get('2026-10_a_base').paid,false);assert.equal(state.paymentItems.size,1);
 failWrite=true;await change('a','2026-10','base',true);assert.equal(state.paymentItems.get('2026-10_a_base').paid,false);assert.equal(pendingPayments.size,0);assert(element('paymentError').textContent.includes('nepodarilo'));
+failWrite=false;
+await change('a','2026-10','base',true,true);
+assert.equal(state.paymentItems.get('2026-10_a_base').waived,true);
+assert.equal(state.paymentItems.get('2026-10_a_base').paid,false);
+await change('a','2026-10','base',false,true);
+assert.equal(state.paymentItems.get('2026-10_a_base').waived,undefined);
 failWrite=false;const count=writes.length;
 await change('a','2099-11','2099-11-02',true);assert.equal(writes.length,count,'Cannot pay future weekly fine');
 await change('a','2026-10','not-a-week',true);assert.equal(writes.length,count);

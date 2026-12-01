@@ -4,15 +4,15 @@ import { addDoc, updateDoc, setDoc, collection, deleteDoc, doc, getDoc, getDocs,
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { setupDatePickers } from "./date-picker.js?v=4";
-import { personalInsights, monthContributions, canEditRun, localDate } from "./insights.js?v=11";
+import { personalInsights, monthContributions, canEditRun, isMemberActive, localDate } from "./insights.js?v=12";
 
 import { monthWeeks } from "./weeks.js";
 
 import { renderRunOverview } from "./run-overview.js?v=6";
 
-import { installmentKey, paymentInstallments, memberPaymentBalance, renderPaymentTable } from "./payment-ledger.js?v=2";
+import { installmentKey, paymentInstallments, memberPaymentBalance, renderPaymentTable, applyPaymentWaivers } from "./payment-ledger.js?v=3";
 
-import { renderWeeklyOverview } from "./weekly-overview.js?v=1";
+import { renderWeeklyOverview } from "./weekly-overview.js?v=2";
 
 import { creditedDistance, distanceBreakdown, originalRegistrationDate, registrationDate } from "./run-distance.js?v=3";
 
@@ -47,46 +47,55 @@ let savingRun = false;
 const km = (value) => Number(value).toLocaleString("sk", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 const editable = (run) => canEditRun(run, state.user?.uid, state.member?.id, state.isAdmin);
 const monthValue = () => $("monthInput").value;
-const dateInMonth = (date, month) => date.startsWith(`${month}-`);
+const validMonth = (month) => /^\d{4}-(0[1-9]|1[0-2])$/.test(month);
 const money = (value) => `${value.toFixed(2).replace(".", ",")} €`;
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c]));
 const initials = (name) => name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 const memberPhoto = (member) => member.nick ? `./assets/members/${encodeURIComponent(member.nick)}.svg` : "";
 
-function runsFor(memberId, month) {
-  return state.runs.filter((run) => run.memberId === memberId && dateInMonth(run.date, month));
+const paymentsAvailable = () => state.paymentsReady && !state.paymentsFailed && state.paymentItemsReady && !state.paymentItemsFailed;
+function contributionsFor(month) {
+  const contribution = monthContributions(state.members, state.runs, month);
+  return paymentsAvailable() ? applyPaymentWaivers(contribution, month, state.paymentItems, state.payments, pendingPayments) : contribution;
 }
 
-const paymentsAvailable = () => state.paymentsReady && !state.paymentsFailed && state.paymentItemsReady && !state.paymentItemsFailed;
 function renderPayment(member, month) {
   if (!paymentsAvailable()) return '<div class="payment-status payment-unknown">Stav platieb nedostupn&#253;</div>';
   const row = monthContributions([member], state.runs, month).rows[0];
   const balance = memberPaymentBalance(row,month,state.paymentItems,state.payments.get(`${month}_${member.id}`),pendingPayments);
-  const text = balance.remaining === 0 ? 'Zaplaten&#233;' : balance.paid > 0 ? `Zost&#225;va ${money(balance.remaining)}` : 'Nezaplaten&#233;';
+  const text = balance.remaining === 0
+    ? balance.waived ? 'Vyrovnan&#233;' : 'Zaplaten&#233;'
+    : balance.paid > 0 || balance.waived > 0 ? `Zost&#225;va ${money(balance.remaining)}` : 'Nezaplaten&#233;';
   return `<div class="payment-status ${balance.remaining === 0 ? 'paid' : 'unpaid'}"><span class="payment-dot" aria-hidden="true"></span>${text}</div>`;
 }
 
 document.addEventListener("change", async (event) => {
-  const checkbox = event.target.closest(".installment-checkbox");
+  const checkbox = event.target.closest(".installment-checkbox, .installment-waive");
   if (!checkbox || !state.isAdmin || !paymentsAvailable()) return;
   const {memberId, month, itemId} = checkbox.dataset;
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return;
+  if (!validMonth(month)) return;
   const member = state.members.find(member => member.id === memberId);
-  if (!member) return;
+  if (!isMemberActive(member, month)) return;
   const row = monthContributions([member], state.runs, month).rows[0];
   const item = paymentInstallments(row).find(item => item.itemId === itemId);
   if (!item || !item.closed || item.amount <= 0) return;
   const key = installmentKey(memberId, month, itemId);
   if (pendingPayments.has(key)) return;
   const userId = state.user.uid;
-  const data = {memberId, month, itemId, amount:item.amount, paid:checkbox.checked, updatedBy:userId, updatedAt:serverTimestamp()};
+  const waiving = checkbox.classList.contains("installment-waive");
+  const data = {
+    memberId, month, itemId, amount:item.amount,
+    paid:!waiving && checkbox.checked,
+    ...(waiving && checkbox.checked ? {waived:true} : {}),
+    updatedBy:userId, updatedAt:serverTimestamp()
+  };
   pendingPayments.set(key, data);
   $("paymentError").textContent = "";
   render();
   try {
     await setDoc(doc(db, "paymentItems", key), data);
   } catch (error) {
-    if (state.user?.uid === userId) $("paymentError").textContent = "Platbu sa nepodarilo uložiť. Skús to znova.";
+    if (state.user?.uid === userId) $("paymentError").textContent = "Stav položky sa nepodarilo uložiť. Skús to znova.";
     console.error(error);
   } finally {
     pendingPayments.delete(key);
@@ -94,10 +103,24 @@ document.addEventListener("change", async (event) => {
   }
 });
 
+function renderRunMembers() {
+  const select = $("memberSelect");
+  const previous = select.value;
+  const run = state.runs.find((item) => item.id === editingRunId);
+  const month = $("runDateInput").value.slice(0, 7);
+  const members = state.members.filter((member) => run
+    ? member.id === run.memberId
+    : isMemberActive(member, month) && (state.isAdmin || member.id === state.member?.id));
+  select.innerHTML = '<option value="">Vyber člena</option>' + members.map((member) => `<option value="${escapeHtml(member.id)}">${escapeHtml(member.name)}</option>`).join("");
+  select.value = run?.memberId ?? (members.some((member) => member.id === previous) ? previous : members.length === 1 ? members[0].id : "");
+  select.disabled = !state.isAdmin || !!editingRunId;
+}
+
 function render() {
   const month = monthValue();
-  const { rows, weeks } = monthContributions(state.members, state.runs, month);
-  renderPersonalOverview(month);
+  const contribution = contributionsFor(month);
+  const { rows, weeks } = contribution;
+  renderPersonalOverview(month, contribution);
   $("chartMonthLabel").textContent = month;
   const chartRows = comparisonRows(rows);
   const maxDistance = Math.max(...chartRows.map(row => row.distance), 0);
@@ -107,33 +130,29 @@ function render() {
     const photo = memberPhoto(row.member);
     return `<div class="chart-row"><span class="chart-name">${escapeHtml(row.member.name)}</span><div class="chart-track"><div class="chart-bar" style="width:${width}%"><span class="chart-avatar"><span>${escapeHtml(initials(row.member.name))}</span>${photo ? `<img src="${photo}" alt="${escapeHtml(row.member.name)}" onerror="this.remove()">` : ""}</span></div></div><strong class="chart-value">${km(distance)} km</strong></div>`;
   }).join("") : "<p class=\"muted\">Najprv pridajte členov.</p>";
-  const selectableMembers = state.isAdmin ? state.members : state.members.filter((member) => member.id === state.member?.id);
-  const previousMember = $("memberSelect").value;
-  $("memberSelect").innerHTML = selectableMembers.map((member) => `<option value="${member.id}">${escapeHtml(member.name)}</option>`).join("");
-  if (selectableMembers.some((member) => member.id === previousMember)) $("memberSelect").value = previousMember;
-  $("memberSelect").disabled = !state.isAdmin || !!editingRunId;
+  renderRunMembers();
   $("weeklyTable").innerHTML = renderWeeklyOverview(rows,weeks,month,{selected:selectedWeeks.get(month),memberPhoto});
   $("paymentLedgerTable").innerHTML = renderPaymentTable(rows, weeks, month, {records:state.paymentItems, legacyRecords:state.payments, pending:pendingPayments, ready:paymentsAvailable(), isAdmin:state.isAdmin});
   $("monthlyTable").innerHTML = renderRunOverview(rows, month, { renderPayment, editable, opened: openedRunMembers, memberPhoto });
-  $("membersList").innerHTML = state.members.map((member) => `<div class="member-row"><span><strong>${escapeHtml(member.name)}</strong><small class="member-nick">@${escapeHtml(member.nick || "bez nicku")}</small></span><button class="button danger delete-member" data-id="${member.id}" aria-label="Odstrániť člena ${escapeHtml(member.name)}">Odstrániť</button></div>`).join("");
 }
 
-function renderPersonalOverview(month) {
-  const contribution = monthContributions(state.members, state.runs, month);
+function renderPersonalOverview(month, contribution = contributionsFor(month)) {
   $("monthlyPrizes").innerHTML = renderPrizes(contribution.pool, comparisonRows(contribution.rows));
   $("recentActivity").innerHTML = renderRecentActivity(contribution.rows,{memberPhoto});
   $("monthlyPool").innerHTML = `<span class="eyebrow">Spoločný pool · ${escapeHtml(month)}</span><strong>${money(contribution.pool)}</strong><span class="pool-breakdown">Základ ${money(contribution.base)} <span>+ pokuty ${money(contribution.penalties)}</span></span><small>Pokuty iba za ukončené týždne (${contribution.closedWeeks}/${contribution.weeks.length}).</small>`;
   const select = $("personalMemberSelect");
   const previous = select.value;
-  select.innerHTML = state.members.map((member) => `<option value="${escapeHtml(member.id)}">${escapeHtml(member.name)}</option>`).join("");
-  if (state.members.some((member) => member.id === previous)) select.value = previous;
+  const members = contribution.rows.map((row) => row.member);
+  select.innerHTML = members.map((member) => `<option value="${escapeHtml(member.id)}">${escapeHtml(member.name)}</option>`).join("");
+  if (members.some((member) => member.id === previous)) select.value = previous;
   $("personalMemberLabel").classList.toggle("hidden", !state.isAdmin);
   const memberId = state.isAdmin ? select.value : state.member?.id;
-  if (!memberId) {
-    $("summaryGrid").innerHTML = '<p class="muted">Pre osobné štatistiky najprv pridaj člena.</p>';
+  const member = members.find((item) => item.id === memberId);
+  if (!member) {
+    $("summaryGrid").innerHTML = `<p class="muted">${state.member?.id && state.members.some((item) => item.id === memberId) ? "V tomto mesiaci nemáš aktívnu účasť." : "V tomto mesiaci nie sú k dispozícii osobné štatistiky."}</p>`;
     $("historyChart").replaceChildren();
     $("historyDescription").textContent = "";
-    $("weeklyOverview").innerHTML = '<p class="muted">Pre týždenný prehľad najprv pridaj člena.</p>';
+    $("weeklyOverview").innerHTML = $("summaryGrid").innerHTML;
     return;
   }
   const stats = personalInsights(state.runs, memberId, month);
@@ -142,7 +161,9 @@ function renderPersonalOverview(month) {
   const goalLabel = required ? `${completed} z ${required} behov` : "Bez povinného behu";
   const metrics = (values) => [["Kilometre", `${km(values.total)} km`], ["Počet behov", values.count], ["Priemerný beh", `${km(values.average)} km`], ["Najdlhší beh", `${km(values.longest)} km`]].map(([label, value]) => `<div class="personal-stat"><span class="muted">${label}</span><strong>${value}</strong></div>`).join("");
   $("summaryGrid").innerHTML = metrics(stats);
-  $("weeklyOverview").innerHTML = `<div class="week-goal" title="Do cie&#318;a sa po&#269;&#237;taj&#250; iba behy od 3,0 km."><span class="muted">Aktuálny týždeň <small>· ${stats.goal.start.split("-").reverse().join(".")} – ${stats.goal.end.split("-").reverse().join(".")}</small></span><strong>${goalLabel}${required && completed >= required ? ' <span class="ok">✓</span>' : ""}</strong><progress max="1" value="${progress}" aria-label="Týždenný cieľ: ${goalLabel}, behy od 3 km"></progress></div>${metrics(stats.weekly)}`;
+  $("weeklyOverview").innerHTML = isMemberActive(member, stats.goal.month)
+    ? `<div class="week-goal" title="Do cie&#318;a sa po&#269;&#237;taj&#250; iba behy od 3,0 km."><span class="muted">Aktuálny týždeň <small>· ${stats.goal.start.split("-").reverse().join(".")} – ${stats.goal.end.split("-").reverse().join(".")}</small></span><strong>${goalLabel}${required && completed >= required ? ' <span class="ok">✓</span>' : ""}</strong><progress max="1" value="${progress}" aria-label="Týždenný cieľ: ${goalLabel}, behy od 3 km"></progress></div>${metrics(stats.weekly)}`
+    : '<p class="muted">V aktuálnom týždni je člen neaktívny.</p>';
   const maximum = Math.max(...stats.history.map((item) => item.distance), 1);
   $("historyChart").innerHTML = stats.history.map((item) => {
     const date = new Date(`${item.month}-01T12:00:00`);
@@ -234,7 +255,9 @@ document.addEventListener("click", (event) => {
 
 async function loadData() {
   state.unsubscribe.push(onSnapshot(query(collection(db, "members"), orderBy("name")), (snapshot) => {
-    state.members = snapshot.docs.map((item) => ({ id: item.id, ...item.data() })); render();
+    state.members = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+    renderMembersList();
+    render();
   }));
   state.unsubscribe.push(onSnapshot(collection(db, "runs"), (snapshot) => {
     state.runs = snapshot.docs.map((item) => ({ id: item.id, ...item.data({ serverTimestamps: "estimate" }) })); render();
@@ -285,6 +308,7 @@ onAuthStateChanged(auth, async (user) => {
     pendingPayments.clear();
     $("paymentError").textContent = "";
     $("membersCard").classList.add("hidden");
+    $("membersList").replaceChildren();
     $("loginView").classList.remove("hidden");
     $("appView").classList.add("hidden");
     $("logoutButton").classList.add("hidden");
@@ -362,7 +386,10 @@ function updateDistancePreview() {
 }
 $("runDistanceInput").addEventListener("input",updateDistancePreview);
 $("runIndoorInput").addEventListener("change",updateDistancePreview);
-$("runDateInput").addEventListener("change",updateDistancePreview);
+$("runDateInput").addEventListener("change", () => {
+  updateDistancePreview();
+  renderRunMembers();
+});
 $("runForm").addEventListener("reset",()=>setTimeout(updateDistancePreview,0));
 
 $("monthInput").value = localDate().slice(0, 7);
@@ -396,13 +423,17 @@ $("runForm").addEventListener("submit", async (event) => {
   $("cancelEditButton").disabled = true;
   $("runError").textContent = "";
   try {
+    const run = state.runs.find((item) => item.id === runId);
+    if (runId && !editable(run)) throw new Error("run-not-editable");
+    const memberId = run?.memberId ?? (state.isAdmin ? $("memberSelect").value : state.member?.id);
+    const member = state.members.find((item) => item.id === memberId);
+    if ((!run || date !== run.date) && !isMemberActive(member, date.slice(0, 7))) {
+      $("runError").textContent = "Na tento dátum vyber aktívneho člena.";
+      return;
+    }
     if (runId) {
-      const run = state.runs.find((item) => item.id === runId);
-      if (!editable(run)) throw new Error("run-not-editable");
       await updateDoc(doc(db, "runs", runId), values);
     } else {
-      const memberId = state.isAdmin ? $("memberSelect").value : state.member.id;
-      if (!memberId) throw new Error("missing-member");
       await addDoc(collection(db, "runs"), { memberId, ...values, createdBy: state.user.uid, createdAt: serverTimestamp() });
     }
     resetRunForm();
@@ -418,6 +449,42 @@ $("runForm").addEventListener("submit", async (event) => {
     $("cancelEditButton").disabled = false;
   }
 });
+function renderMembersList() {
+  if (!state.isAdmin) return;
+  $("membersList").innerHTML = state.members.map((member) => `<div class="member-row">
+    <span><strong>${escapeHtml(member.name)}</strong><small class="member-nick">@${escapeHtml(member.nick || "bez nicku")}</small></span>
+    <form class="member-activity-form" data-id="${escapeHtml(member.id)}">
+      <label>Neaktívny od mesiaca<input name="inactiveFrom" type="month" pattern="[0-9]{4}-(0[1-9]|1[0-2])" placeholder="RRRR-MM" value="${escapeHtml(member.inactiveFrom || "")}" aria-label="Neaktívny od mesiaca – ${escapeHtml(member.name)}"></label>
+      <button class="button secondary" type="submit">Uložiť</button>
+    </form>
+    <button class="button danger delete-member" data-id="${escapeHtml(member.id)}" aria-label="Odstrániť člena ${escapeHtml(member.name)}">Odstrániť</button>
+  </div>`).join("");
+}
+
+$("membersList").addEventListener("submit", async (event) => {
+  const form = event.target.closest(".member-activity-form");
+  if (!form) return;
+  event.preventDefault();
+  if (!state.isAdmin) return;
+  const inactiveFrom = form.elements.inactiveFrom.value.trim();
+  if (inactiveFrom && !validMonth(inactiveFrom)) {
+    $("memberError").textContent = "Zadaj mesiac vo formáte RRRR-MM.";
+    return;
+  }
+  $("memberError").textContent = "";
+  const button = form.querySelector("button");
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    await updateDoc(doc(db, "members", form.dataset.id), {inactiveFrom:inactiveFrom || null});
+  } catch (error) {
+    $("memberError").textContent = "Neaktivitu člena sa nepodarilo uložiť.";
+    console.error(error);
+  } finally {
+    button.disabled = false;
+  }
+});
+
 $("memberForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   $("memberError").textContent = "";
@@ -444,7 +511,7 @@ document.addEventListener("click", (event) => {
   if (memberButton && !state.isAdmin) return;
   pendingDelete = runButton
     ? { collection: "runs", id: runButton.dataset.id, message: "Naozaj zmazať tento beh?" }
-    : { collection: "members", id: memberButton.dataset.id, message: "Naozaj odstrániť člena? Jeho staré behy zostanú v databáze." };
+    : { collection: "members", id: memberButton.dataset.id, message: "Odstránením člen zmizne aj z prehľadov starších mesiacov. Jeho behy zostanú v databáze." };
   $("confirmMessage").textContent = pendingDelete.message;
   $("confirmTitle").textContent = runButton ? "Odstrániť beh?" : "Odstrániť člena?";
   confirmDialog.showModal();

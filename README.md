@@ -17,7 +17,7 @@ Kompletné pravidlá s príkladmi nájdeš na [stránke Pravidlá](./pravidla/).
 - **Týždenný cieľ** — počet splnených behov a ukazovateľ pokroku pre aktuálny týždeň.
 - **História kilometrov** — rozbaľovací graf posledných 12 mesiacov končiacich vybraným mesiacom.
 - **Príspevky** — automatický výpočet základného príspevku a príplatkov za nesplnené týždenné ciele.
-- **Evidencia platieb** — základný príspevok 10 € a pokuty za jednotlivé ukončené týždne majú vlastné označenie zaplatenia. Admin ich spravuje v tabuľke, používatelia vidia rozpis aj zostávajúcu sumu.
+- **Evidencia platieb** — admin môže základný príspevok aj jednotlivé pokuty označiť ako zaplatené alebo odpustené. Odpustená suma sa odráta zo zostatku aj zo spoločného poolu.
 
 Tmavý vzhľad s oranžovými akcentmi, vlastný kalendár a rozloženie prispôsobené mobilu aj počítaču. Hlavnú časť stránky tvoria pridanie behu, porovnávací graf a prehľad záznamov; doplnkové detaily zostávajú zbalené.
 
@@ -26,6 +26,8 @@ Tmavý vzhľad s oranžovými akcentmi, vlastný kalendár a rozloženie prispô
 **Používateľ** sa prihlasuje nickom a PIN-om, pridáva vlastné behy a môže upravovať alebo mazať svoje záznamy vytvorené pod aktuálnym účtom. Vidí aj mesačné porovnanie a prehľad ostatných členov.
 
 **Admin** sa prihlasuje e-mailom a heslom na adrese `/admin/` (pri GitHub Pages za názvom repozitára, napr. `/doxbeh/admin/`). Spravuje členov, pridáva, upravuje a odstraňuje behy všetkých členov a môže si prepnúť osobné štatistiky na konkrétneho člena.
+
+V správe členov možno nastaviť neaktivitu od zvoleného mesiaca vrátane. Od tohto mesiaca člen nemá týždenné ciele ani príspevky a nezobrazuje sa v mesačných prehľadoch. Prázdne pole obnoví účasť vo všetkých mesiacoch.
 
 ## Týždenné ciele a príspevky
 

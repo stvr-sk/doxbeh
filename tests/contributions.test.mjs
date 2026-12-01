@@ -27,4 +27,15 @@ assert.equal(weekly.total, 0, "Monthly stats follow selected month");
 assert.equal(weekly.weekly.total, 12, "Weekly stats follow current week, including bonus Sunday");
 assert.equal(weekly.weekly.average, 6);
 assert.equal(weekly.weekly.longest, 7);
+const membersWithInactive = [{ id: "a", inactiveFrom: "2026-11" }, { id: "b" }];
+const afterCutoff = new Date(2026, 11, 1);
+const historical = monthContributions(membersWithInactive, recorded, "2026-10", afterCutoff);
+assert.deepEqual(historical.rows.map(row => row.member.id), ["a", "b"]);
+assert.deepEqual(historical.rows[0].runs, recorded);
+for (const month of ["2026-11", "2026-12"]) {
+  const active = monthContributions(membersWithInactive, novemberRuns, month, afterCutoff);
+  assert.deepEqual(active.rows.map(row => row.member.id), ["b"]);
+  assert.equal(active.base, 10);
+  assert.equal(active.pool, monthContributions([members[1]], [], month, afterCutoff).pool);
+}
 console.log("PASS: base pool, Sunday/Monday boundaries, gradual weekly penalties, month-end, historical/future month, member totals, November exception and weekly statistics.");

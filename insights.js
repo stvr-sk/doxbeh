@@ -2,6 +2,7 @@ import { creditedDistance } from "./run-distance.js?v=3";
 import { localDate, monthWeeks } from "./weeks.js";
 export { localDate };
 const countsTowardGoal = (run) => Number(run.distance) >= 3;
+export const isMemberActive = (member, month) => Boolean(member && (!member.inactiveFrom || month < member.inactiveFrom));
 
 export function personalInsights(runs, memberId, month, today = new Date()) {
   const own = runs.filter((run) => run.memberId === memberId);
@@ -27,7 +28,7 @@ export function personalInsights(runs, memberId, month, today = new Date()) {
 export function monthContributions(members, allRuns, month, today = new Date()) {
   const weeks = monthWeeks(month).filter((week) => week.requiredRuns > 0);
   const date = localDate(today);
-  const rows = members.map((member) => {
+  const rows = members.filter((member) => isMemberActive(member, month)).map((member) => {
     const runs = allRuns.filter((run) => run.memberId === member.id && run.date.startsWith(`${month}-`));
     const statuses = weeks.map((week) => {
       const count = runs.filter((run) => run.date >= week.countStart && run.date <= week.end && countsTowardGoal(run)).length;
@@ -38,7 +39,7 @@ export function monthContributions(members, allRuns, month, today = new Date()) 
     const extra = statuses.reduce((sum, week) => sum + (week.closed ? week.missingRuns * 2.5 : 0), 0);
     return { member, runs, statuses, extra, total: 10 + extra };
   });
-  const base = members.length * 10;
+  const base = rows.length * 10;
   const penalties = rows.reduce((sum, row) => sum + row.extra, 0);
   return { rows, weeks, base, penalties, pool: base + penalties, closedWeeks: weeks.filter((week) => week.end < date).length };
 }
